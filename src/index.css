@@ -2,12 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+/* Design System — All colors are HSL. Gradients, shadows, motion tokens */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap');
 
 @layer base {
   :root {
+    /* Base */
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
 
@@ -36,23 +37,32 @@ All colors MUST be HSL.
     --input: 214.3 31.8% 91.4%;
     --ring: 222.2 84% 4.9%;
 
-    --radius: 0.5rem;
+    --radius: 0.75rem;
 
+    /* Sidebar */
     --sidebar-background: 0 0% 98%;
-
     --sidebar-foreground: 240 5.3% 26.1%;
-
     --sidebar-primary: 240 5.9% 10%;
-
     --sidebar-primary-foreground: 0 0% 98%;
-
     --sidebar-accent: 240 4.8% 95.9%;
-
     --sidebar-accent-foreground: 240 5.9% 10%;
-
     --sidebar-border: 220 13% 91%;
-
     --sidebar-ring: 217.2 91.2% 59.8%;
+
+    /* Brand & Gradients */
+    --brand: 262 83% 57%;
+    --brand-foreground: 0 0% 100%;
+    --brand-glow: 262 90% 66%;
+    --gradient-hero: linear-gradient(135deg, hsl(var(--brand)) 0%, hsl(var(--brand-glow)) 100%);
+    --gradient-subtle: linear-gradient(180deg, hsl(var(--background)), hsl(var(--secondary)));
+    --gradient-ambient: radial-gradient(1200px 600px at var(--pointer-x,50%) var(--pointer-y,50%), hsl(var(--brand)/0.18), transparent 60%);
+
+    /* Shadows */
+    --shadow-elevated: 0 12px 30px -10px hsl(var(--brand)/0.25), 0 6px 14px -8px hsl(var(--foreground)/0.1);
+    --shadow-glow: 0 0 0 1px hsl(var(--brand)/0.3), 0 10px 30px -10px hsl(var(--brand)/0.45);
+
+    /* Motion */
+    --transition-smooth: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .dark {
@@ -83,6 +93,7 @@ All colors MUST be HSL.
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 212.7 26.8% 83.9%;
+
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;
@@ -91,15 +102,44 @@ All colors MUST be HSL.
     --sidebar-accent-foreground: 240 4.8% 95.9%;
     --sidebar-border: 240 3.7% 15.9%;
     --sidebar-ring: 217.2 91.2% 59.8%;
+
+    --gradient-ambient: radial-gradient(1000px 500px at var(--pointer-x,50%) var(--pointer-y,50%), hsl(var(--brand-glow)/0.2), transparent 60%);
   }
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
-
+  * { @apply border-border; }
   body {
     @apply bg-background text-foreground;
+    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, 'Apple Color Emoji', 'Segoe UI Emoji';
+    background-image: var(--gradient-subtle);
+  }
+}
+
+/* Utilities wired to tokens */
+@layer utilities {
+  .bg-hero { background: var(--gradient-hero); }
+  .surface-ambient { background-image: var(--gradient-ambient); }
+  .shadow-elevated { box-shadow: var(--shadow-elevated); }
+  .shadow-glow { box-shadow: var(--shadow-glow); }
+  .smooth { transition: var(--transition-smooth); }
+  .text-on-brand { color: hsl(var(--brand-foreground)); }
+}
+
+/* Signature interaction: pointer-reactive ambient field */
+@layer components {
+  .pointer-field { position: relative; }
+  .pointer-field::before {
+    content: "";
+    position: absolute;
+    inset: -10%;
+    pointer-events: none;
+    background: var(--gradient-ambient);
+    opacity: .6;
+    filter: blur(40px);
+    transition: opacity 200ms ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pointer-field::before { opacity: .25; }
   }
 }
